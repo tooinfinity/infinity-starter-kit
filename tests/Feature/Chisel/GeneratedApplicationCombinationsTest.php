@@ -21,30 +21,36 @@ function installGeneratedApp(array $answers): array
 {
     $projectDir = GeneratedProjectFixture::create();
 
-    // Remove composer.lock so ComposerLockSynchronizer does not invoke network-dependent `composer update`
-    // in offline/sandboxed test environments while still pruning composer.json.
-    File::delete($projectDir.'/composer.lock');
+    try {
+        // Remove composer.lock so ComposerLockSynchronizer does not invoke network-dependent `composer update`
+        // in offline/sandboxed test environments while still pruning composer.json.
+        File::delete($projectDir.'/composer.lock');
 
-    $encodedAnswers = json_encode($answers, JSON_THROW_ON_ERROR);
-    $installProcess = GeneratedProjectFixture::run(
-        $projectDir,
-        [PHP_BINARY, 'artisan', 'install:features', '--no-interaction', '--answers='.$encodedAnswers],
-        ['LARAVEL_INSTALLER_NO_NODE' => 'true'],
-        300,
-    );
+        $encodedAnswers = json_encode($answers, JSON_THROW_ON_ERROR);
+        $installProcess = GeneratedProjectFixture::run(
+            $projectDir,
+            [PHP_BINARY, 'artisan', 'install:features', '--no-interaction', '--answers='.$encodedAnswers],
+            ['LARAVEL_INSTALLER_NO_NODE' => 'true'],
+            300,
+        );
 
-    expect($installProcess->getExitCode())->toBe(
-        0,
-        "Non-interactive `install:features` failed for answers {$encodedAnswers}:\n"
-        .$installProcess->getOutput()."\n".$installProcess->getErrorOutput()
-    );
+        expect($installProcess->getExitCode())->toBe(
+            0,
+            "Non-interactive `install:features` failed for answers {$encodedAnswers}:\n"
+            .$installProcess->getOutput()."\n".$installProcess->getErrorOutput()
+        );
 
-    return [
-        'dir' => $projectDir,
-        'cleanup' => static function () use ($projectDir): void {
-            GeneratedProjectFixture::remove($projectDir);
-        },
-    ];
+        return [
+            'dir' => $projectDir,
+            'cleanup' => static function () use ($projectDir): void {
+                GeneratedProjectFixture::remove($projectDir);
+            },
+        ];
+    } catch (Throwable $throwable) {
+        GeneratedProjectFixture::remove($projectDir);
+
+        throw $throwable;
+    }
 }
 
 /**
@@ -360,4 +366,4 @@ describe('Representative Generated Application Combinations', function (): void 
             ($app['cleanup'])();
         }
     });
-});
+})->group('installer-e2e');
