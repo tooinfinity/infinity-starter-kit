@@ -69,14 +69,16 @@ final class GeneratedProjectFixture
         $envContent = (string) preg_replace('/^#?\s*DB_DATABASE=.*$/m', 'DB_DATABASE='.$tempDir.'/database/database.sqlite', $envContent);
         file_put_contents($tempDir.'/.env', $envContent);
 
-        // Copy vendor and node_modules using copy-on-write reflinks so Composer and Bun
-        // can mutate lockfiles and packages in complete isolation.
-        new Process(['cp', '-a', '--reflink=auto', $root.'/vendor', $tempDir.'/vendor'])
+        // Copy vendor and node_modules using copy-on-write reflinks when supported (falling back to -a/copy on macOS/BSD)
+        // so Composer and Bun can mutate lockfiles and packages in complete isolation.
+        $copyArgs = PHP_OS_FAMILY === 'Darwin' ? ['cp', '-R', '-p'] : ['cp', '-a', '--reflink=auto'];
+
+        new Process([...$copyArgs, $root.'/vendor', $tempDir.'/vendor'])
             ->setTimeout(120)
             ->mustRun();
 
         if (is_dir($root.'/node_modules')) {
-            new Process(['cp', '-a', '--reflink=auto', $root.'/node_modules', $tempDir.'/node_modules'])
+            new Process([...$copyArgs, $root.'/node_modules', $tempDir.'/node_modules'])
                 ->setTimeout(120)
                 ->mustRun();
         }
