@@ -298,25 +298,29 @@ Downstream applications (POS, FTTH ERP, Clinic, Queue) integrate with starter-ki
 
 ---
 
-#### 3. Settings: `spatie/laravel-settings`
-- **Target Version**: `^3.10.2`
-- **Framework Support**: PHP `^8.2`, Laravel `^12.0 || ^13.0`
-- **Detailed Gap Analysis vs Current Implementation**:
+#### 3. Settings: retain the existing application implementation
 
-| Dimension | Current `Setting` Implementation | `spatie/laravel-settings` | Impact / Mitigation Plan for Phase 2 |
+- **Candidate evaluated**: `spatie/laravel-settings` (`^3.10.2`).
+- **Current implementation**: The Settings feature currently exposes only the application name and timezone. It uses the existing UUID-backed `settings` table, `SettingKey` enum, typed validation/default metadata, a cached query, and a transactional update action.
+- **Evaluation**:
+
+| Dimension | Existing implementation | `spatie/laravel-settings` | Assessment |
 |---|---|---|---|
-| **Architecture** | Key-value records keyed by `SettingKey` enum | Class-based settings classes extending `Spatie\LaravelSettings\Settings` | Clean architectural upgrade. Provides strongly typed properties (e.g. `GeneralSettings::$name`). |
-| **Database Schema** | `settings`: `(id UUID, key UNIQUE, value JSON)` | `settings`: `(id, group, name, locked, payload)` | Table schema differs. Migration required to migrate data and schema. |
-| **Caching** | Application cache `Cache::remember('settings.all')` | Built-in cache decorator in settings repository | Native cache invalidation reduces custom code. |
-| **Modularity & Chisel** | Optional module in `OptionalModules.php` | Optional module requiring optional Composer package | Chisel must register `spatie/laravel-settings` under `composerPackages` for `settings`. |
-| **Audit Trails Hook** | `UpdateSettings` calls `RecordAuditTrail` | Settings events or custom repository wrapper | Hook into Spatie's settings update pipeline or wrap in Action. |
+| **Requirements** | Covers the two settings currently exposed by the starter kit. | Supports class-based groups and typed settings properties. | No current requirement needs a larger settings registry or class-based grouping. |
+| **Persistence** | UUID primary key with unique `key` and JSON `value`. | Uses package-managed `group`, `name`, `locked`, and `payload` records. | Adoption would require a schema/data migration without a demonstrated product benefit. |
+| **Validation and defaults** | `SettingKey` centralizes keys, rules, defaults, and labels. | Settings classes define properties and package-specific configuration. | Existing behavior is already explicit and small; migration would still need to preserve application validation and defaults. |
+| **Caching** | `SettingQuery` caches the settings collection and `UpdateSettings` invalidates it after updates. | Provides package-level repository/cache integration. | A different cache abstraction is not, by itself, a sufficient reason to migrate. |
+| **Chisel integration** | No Settings-specific third-party Composer dependency. | Would add an optional Composer dependency and package-aware feature-pruning configuration. | Adds installer and dependency-maintenance work for no demonstrated need. |
+| **Audit integration** | `UpdateSettings` records the existing audit event when Audit Trails is installed. | Would require preserving the same application-specific audit contract around package writes. | The package does not remove the need for this starter-kit integration. |
 
-- **Verdict / Decision**: **ADOPT IN PHASE 2 WITH DATA PRESERVATION**.
-- **Phase 2 Strategy**:
-  1. Define typed settings class `App\Settings\GeneralSettings` (application name, timezone).
-  2. Write zero-data-loss database migration converting existing `settings` records into Spatie's `group`, `name`, `payload` schema.
-  3. Update `SettingController` and `HandleSettings` middleware to interact with `GeneralSettings`.
-  4. Ensure `tests/Feature/Controllers/SettingControllerTest.php` passes with identical HTTP contracts.
+- **Verdict / Decision**: **RETAIN THE EXISTING IMPLEMENTATION**. Do not add `spatie/laravel-settings` or migrate the Settings schema at this time.
+- **Rationale**:
+  1. The current feature has a deliberately narrow scope: application name and timezone.
+  2. The existing implementation already provides the required persistence, validation/defaults, caching, transactional updates, runtime configuration, and optional audit integration.
+  3. Package adoption would introduce a new optional Composer dependency, Chisel integration, schema conversion, and upgrade/migration concerns without solving a demonstrated requirement.
+  4. Avoiding an unnecessary dependency keeps the generated starter kit smaller and its Settings feature easier to maintain.
+- **Revisit this decision only when** concrete requirements exceed the current model—for example, multiple independently managed settings groups, tenant-scoped settings, complex typed settings objects, or package capabilities that materially reduce maintained code. Re-evaluate the package against those requirements before changing the decision.
+- **Migration status**: No migration to Spatie is planned. Preserve the existing Settings database schema and public HTTP/action contracts. Any future schema change must include an explicit data-preservation and upgrade strategy.
 
 ---
 
@@ -371,8 +375,8 @@ In a UUID-primary-key application, polymorphic tables must consistently store st
 
 > **Note on Subject Key Compatibility**: While `causer_id` strictly requires UUID format (users use `HasUuids`), `subject_id` must use an explicit nullable string column (alongside string `subject_type` and their composite index) rather than Blueprint `morphs()`/`nullableMorphs()` helpers, in order to safely support both UUIDs and existing string/integer model keys (such as `"42"`). Attempting to enforce UUID on `subject_id` would trigger fatal casting exceptions in PostgreSQL (`invalid input syntax for type uuid`).
 
-### 6.2 Data Migration & Feature Lifecycle Principles for Phases 1 & 2
-1. **Never Drop Existing Data**: Any migration transitioning from `audit_trails` to `activity_log` or updating `settings` must transfer all rows before altering or retiring old tables.
+### 6.2 Data Migration & Feature Lifecycle Principles
+1. **Never Drop Existing Data**: Any future migration that changes or retires persisted application data must preserve existing records before altering or removing the old schema. The current Settings decision does not require a schema migration; if that changes, its upgrade path must explicitly preserve all existing setting keys and values.
 2. **Idempotence**: Migrations must check for existing records and table states using `Schema::hasTable()` and `Schema::hasColumn()`.
 3. **Rollback Safety**: Every migration must define an explicit recovery path or backward-compatible schema view.
 4. **Initial Generation vs. Runtime Feature Disabling**:
@@ -388,7 +392,7 @@ timeline
     title Package Adoption Roadmap (Issue #168)
     Phase 0 : Baseline architecture audit : Compatibility matrix : Dependency inventory : Contract documentation
     Phase 1 : Audit Trails migration : spatie/laravel-activitylog adoption : UUID customization : Data migration
-    Phase 2 : Settings migration : spatie/laravel-settings adoption : Class-based settings : Zero-loss data conversion
+    Phase 2 : Settings package evaluation : Retain existing implementation : Revisit only if concrete requirements justify migration
     Phase 3 : Notifications review : Native Laravel alignment : Preference validation
     Phase 4 : Reporting boundaries : Streaming CSV retention : Reusable boundary audit
     Phase 5 : Package-aware Chisel : Installer dependency integration : Clean feature pruning
