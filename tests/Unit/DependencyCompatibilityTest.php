@@ -48,7 +48,9 @@ test('frontend package manifest defines supported toolchain and library constrai
         ->and($devDependencies)->toHaveKey('@laravel/vite-plugin-wayfinder')
         ->and($devDependencies)->toHaveKey('typescript')
         ->and($devDependencies)->toHaveKey('tailwindcss')
-        ->and($devDependencies)->toHaveKey('vite-plus');
+        ->and($devDependencies)->toHaveKey('vite-plus')
+        ->and($devDependencies['vite-plus'])->toBe('1.5.1')
+        ->and($devDependencies['vite'])->toBe('npm:@voidzero-dev/vite-plus-core@1.5.1');
 
     expect($package['scripts'] ?? [])->toHaveKey('test:peers');
 });

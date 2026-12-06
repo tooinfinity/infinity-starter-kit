@@ -28,6 +28,7 @@ Designed for speed and cleanliness: choose your features during `composer create
 | **Composer** | `v2.x` | Strictly reproducible installs with `composer.lock` |
 | **Bun** | `^1.2` / `^1.3` (1.2+) | Fast package manager, scripts, and runtime |
 | **Node.js** | `>= 24.x` | Used by Vite+ toolchain and Playwright |
+| **Vite+** | `1.5.1` | Pinned to keep the audited toolchain and production bundle within budget |
 | **Laravel** | `^13.40.0` (Laravel 13) | Core application framework |
 | **Inertia.js** | `^3.0.6` (Laravel) / `^3.11.0` (React) | Full-stack SPA bridge |
 | **React** | `^19.3.1` (React 19) | Frontend UI library |
