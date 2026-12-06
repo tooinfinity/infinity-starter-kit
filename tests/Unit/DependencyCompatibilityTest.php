@@ -38,11 +38,11 @@ test('frontend package manifest defines supported toolchain and library constrai
     $devDependencies = $package['devDependencies'] ?? [];
 
     expect($dependencies)->toHaveKey('react')
-        ->and($dependencies['react'])->toBe('^19.3.0')
+        ->and($dependencies['react'])->toBe('^19.3.1')
         ->and($dependencies)->toHaveKey('react-dom')
-        ->and($dependencies['react-dom'])->toBe('^19.3.0')
+        ->and($dependencies['react-dom'])->toBe('^19.3.1')
         ->and($dependencies)->toHaveKey('@inertiajs/react')
-        ->and($dependencies['@inertiajs/react'])->toBe('^3.7.1');
+        ->and($dependencies['@inertiajs/react'])->toBe('^3.11.0');
 
     expect($devDependencies)->toHaveKey('@inertiajs/vite')
         ->and($devDependencies)->toHaveKey('@laravel/vite-plugin-wayfinder')

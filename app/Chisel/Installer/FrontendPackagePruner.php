@@ -140,7 +140,11 @@ final class FrontendPackagePruner
                     }
 
                     foreach ((array) $lock->packages as $key => $val) {
-                        if (str_starts_with($key, '@vue/')) {
+                        if (
+                            str_starts_with($key, '@inertiajs/vue3/')
+                            || str_starts_with($key, '@inertiajs/svelte/')
+                            || str_starts_with($key, '@vue/')
+                        ) {
                             unset($lock->packages->{$key});
                         }
                     }

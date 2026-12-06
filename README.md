@@ -29,10 +29,10 @@ Designed for speed and cleanliness: choose your features during `composer create
 | **Bun** | `^1.2` / `^1.3` (1.2+) | Fast package manager, scripts, and runtime |
 | **Node.js** | `>= 24.x` | Used by Vite+ toolchain and Playwright |
 | **Laravel** | `^13.40.0` (Laravel 13) | Core application framework |
-| **Inertia.js** | `^3.0.6` (Laravel) / `^3.7.1` (React) | Full-stack SPA bridge |
-| **React** | `^19.3.0` (React 19) | Frontend UI library |
+| **Inertia.js** | `^3.0.6` (Laravel) / `^3.11.0` (React) | Full-stack SPA bridge |
+| **React** | `^19.3.1` (React 19) | Frontend UI library |
 | **TypeScript** | `^7.0.2` | Typed frontend codebase and Wayfinder routes |
-| **Tailwind CSS** | `^4.3.3` (Tailwind 4) | CSS compiler & styling |
+| **Tailwind CSS** | `^4.3.5` (Tailwind 4) | CSS compiler & styling |
 | **Database Engines** | SQLite 3.35+, MySQL 8.0+, PostgreSQL 16+ | Tested continuously across all 3 engines |
 
 ### PHP Extension Requirements
