@@ -192,12 +192,15 @@ Run the command interactively to be prompted for email, name, and password with 
 php artisan authorization:create-admin
 ```
 
-#### Option B: Non-Interactive Provisioning via STDIN (CI/CD & Automation)
+#### Option B: Provisioning via STDIN from an Interactive Shell
 
-For scripted deployments, provide `--name` and `--email`, and pipe the password securely via STDIN:
+For terminal-based provisioning, provide `--name` and `--email`, then enter the password at a hidden prompt and pass it to Artisan via STDIN:
 
 ```bash
-echo "your-secure-password" | php artisan authorization:create-admin --name="Administrator" --email="admin@your-domain.com" --no-interaction
+set -euo pipefail
+read -r -s -p 'Admin password: ' ADMIN_PASSWORD; printf '\n'
+php artisan authorization:create-admin --name="Administrator" --email="admin@your-domain.com" --no-interaction --stdin <<< "$ADMIN_PASSWORD"
+unset ADMIN_PASSWORD
 ```
 
 > **Note:** The password is validated against `Password::defaults()`. When email verification is enabled, the administrator's email is automatically marked as verified upon creation.

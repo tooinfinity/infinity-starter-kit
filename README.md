@@ -28,11 +28,12 @@ Designed for speed and cleanliness: choose your features during `composer create
 | **Composer** | `v2.x` | Strictly reproducible installs with `composer.lock` |
 | **Bun** | `^1.2` / `^1.3` (1.2+) | Fast package manager, scripts, and runtime |
 | **Node.js** | `>= 24.x` | Used by Vite+ toolchain and Playwright |
+| **Vite+** | `1.5.1` | Pinned to keep the audited toolchain and production bundle within budget |
 | **Laravel** | `^13.40.0` (Laravel 13) | Core application framework |
-| **Inertia.js** | `^3.0.6` (Laravel) / `^3.7.1` (React) | Full-stack SPA bridge |
-| **React** | `^19.3.0` (React 19) | Frontend UI library |
+| **Inertia.js** | `^3.0.6` (Laravel) / `^3.11.0` (React) | Full-stack SPA bridge |
+| **React** | `^19.3.1` (React 19) | Frontend UI library |
 | **TypeScript** | `^7.0.2` | Typed frontend codebase and Wayfinder routes |
-| **Tailwind CSS** | `^4.3.3` (Tailwind 4) | CSS compiler & styling |
+| **Tailwind CSS** | `^4.3.5` (Tailwind 4) | CSS compiler & styling |
 | **Database Engines** | SQLite 3.35+, MySQL 8.0+, PostgreSQL 16+ | Tested continuously across all 3 engines |
 
 ### PHP Extension Requirements
@@ -113,10 +114,13 @@ To create the initial Super Admin interactively (with hidden password prompts an
 php artisan authorization:create-admin
 ```
 
-Or pass `--email` and `--name`, piping the password via STDIN for non-interactive deployment automation:
+To create the initial Super Admin from a terminal, pass `--email` and `--name`, then enter the password at a hidden prompt and pass it to Artisan via STDIN:
 
 ```bash
-echo "your-secure-password" | php artisan authorization:create-admin --name="Administrator" --email="admin@example.com" --no-interaction
+set -euo pipefail
+read -r -s -p 'Admin password: ' ADMIN_PASSWORD; printf '\n'
+php artisan authorization:create-admin --name="Administrator" --email="admin@example.com" --no-interaction --stdin <<< "$ADMIN_PASSWORD"
+unset ADMIN_PASSWORD
 ```
 
 To promote an existing registered user to Super Admin:
@@ -340,9 +344,12 @@ php artisan install:features \
 - **Interactive Default:** When `--answers` is omitted, the installer runs the interactive flow.
 - **Strict Non-Interactive Mode:** In non-interactive mode (`--no-interaction`), the `--answers` option is required. Prompts are never triggered.
 - **Required Keys:** `--answers` must supply both `auth_features` and `optional_modules` as arrays. Missing keys or unknown feature names fail immediately before any filesystem mutation occurs.
-- **Secure Administrator Handling:** Administrator passwords cannot be provided via `--answers` or command-line options. In non-interactive installations where `authorization` is enabled, the installer skips interactive admin account prompts. After installation, create an initial administrator securely using:
+- **Secure Administrator Handling:** Administrator passwords cannot be provided via `--answers` or command-line options. In non-interactive installations where `authorization` is enabled, the installer skips interactive admin account prompts. After installation, run this from an interactive shell to enter the password at a hidden prompt and pass it to Artisan via STDIN:
   ```bash
-  echo "SecurePassword123" | php artisan authorization:create-admin --name="Admin" --email="admin@example.com" --stdin
+  set -euo pipefail
+  read -r -s -p 'Admin password: ' ADMIN_PASSWORD; printf '\n'
+  php artisan authorization:create-admin --name="Admin" --email="admin@example.com" --stdin <<< "$ADMIN_PASSWORD"
+  unset ADMIN_PASSWORD
   ```
 
 ##### Supported JSON Schema

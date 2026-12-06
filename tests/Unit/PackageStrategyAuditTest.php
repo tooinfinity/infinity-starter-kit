@@ -126,21 +126,15 @@ test('record audit trail redacts sensitive fields and credentials by design when
     expect($redacted['nested']['public_field'])->toBe('visible-data');
 });
 
-test('package strategy baseline audit documentation exists and contains all required sections', function (): void {
-    $docPath = base_path('docs/package-strategy-audit.md');
+test('package strategy documentation describes the current implementation and verified support matrix', function (): void {
+    $content = (string) file_get_contents(base_path('docs/package-strategy-audit.md'));
 
-    expect(file_exists($docPath))->toBeTrue('docs/package-strategy-audit.md must exist.');
-
-    $content = (string) file_get_contents($docPath);
-
-    expect($content)->toContain('# Package Strategy & Baseline Compatibility Audit (Phase 0)')
-        ->and($content)->toContain('Issue #168')
+    expect($content)->toContain('# Package Strategy (Current State)')
         ->and($content)->toContain('spatie/laravel-permission')
         ->and($content)->toContain('spatie/laravel-activitylog')
-        ->and($content)->toContain('spatie/laravel-settings')
-        ->and($content)->toContain('maatwebsite/excel')
-        ->and($content)->toContain('POS')
-        ->and($content)->toContain('FTTH ERP')
-        ->and($content)->toContain('Clinic Management')
-        ->and($content)->toContain('Queue Management');
+        ->and($content)->toContain('activity_log')
+        ->and($content)->toContain('PostgreSQL 16')
+        ->and($content)->toContain('There is no `reporting` module')
+        ->and($content)->not->toContain('TimeBucketSql')
+        ->and($content)->not->toContain('audit_trails` table');
 });
