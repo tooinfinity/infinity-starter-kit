@@ -192,9 +192,9 @@ Run the command interactively to be prompted for email, name, and password with 
 php artisan authorization:create-admin
 ```
 
-#### Option B: Non-Interactive Provisioning via STDIN (CI/CD & Automation)
+#### Option B: Provisioning via STDIN from an Interactive Shell
 
-For scripted deployments, provide `--name` and `--email`, and pipe the password securely via STDIN:
+For terminal-based provisioning, provide `--name` and `--email`, then enter the password at a hidden prompt and pass it to Artisan via STDIN:
 
 ```bash
 set -euo pipefail

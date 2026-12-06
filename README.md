@@ -113,7 +113,7 @@ To create the initial Super Admin interactively (with hidden password prompts an
 php artisan authorization:create-admin
 ```
 
-Or pass `--email` and `--name`, piping the password via STDIN for non-interactive deployment automation:
+To create the initial Super Admin from a terminal, pass `--email` and `--name`, then enter the password at a hidden prompt and pass it to Artisan via STDIN:
 
 ```bash
 set -euo pipefail
@@ -343,7 +343,7 @@ php artisan install:features \
 - **Interactive Default:** When `--answers` is omitted, the installer runs the interactive flow.
 - **Strict Non-Interactive Mode:** In non-interactive mode (`--no-interaction`), the `--answers` option is required. Prompts are never triggered.
 - **Required Keys:** `--answers` must supply both `auth_features` and `optional_modules` as arrays. Missing keys or unknown feature names fail immediately before any filesystem mutation occurs.
-- **Secure Administrator Handling:** Administrator passwords cannot be provided via `--answers` or command-line options. In non-interactive installations where `authorization` is enabled, the installer skips interactive admin account prompts. After installation, create an initial administrator securely using:
+- **Secure Administrator Handling:** Administrator passwords cannot be provided via `--answers` or command-line options. In non-interactive installations where `authorization` is enabled, the installer skips interactive admin account prompts. After installation, run this from an interactive shell to enter the password at a hidden prompt and pass it to Artisan via STDIN:
   ```bash
   set -euo pipefail
   read -r -s -p 'Admin password: ' ADMIN_PASSWORD; printf '\n'

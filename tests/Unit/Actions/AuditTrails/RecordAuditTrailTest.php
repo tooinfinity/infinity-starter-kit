@@ -70,6 +70,12 @@ test('RecordAuditTrail stores an activity log record with all provided attribute
         ->and($activity->created_at)->not->toBeNull();
 });
 
+test('RecordAuditTrail stores the root request path', function (): void {
+    $record = new RecordAuditTrail(Request::create('/'))->handle(event: AuditEvent::AuthPasswordReset);
+
+    expect($record->url)->toBe('/');
+});
+
 test('RecordAuditTrail stores the request path without its query string', function (): void {
     $request = Request::create('/password/reset?token=sensitive-value&email=user@example.com');
 

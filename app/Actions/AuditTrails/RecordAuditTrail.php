@@ -77,7 +77,9 @@ final readonly class RecordAuditTrail
         $id = is_string($key) || is_int($key) ? (string) $key : $auditableId;
         $requestUrl = $url ?? $request?->url();
         $urlPath = is_string($requestUrl) ? parse_url($requestUrl, PHP_URL_PATH) : null;
-        $resolvedUrl = is_string($urlPath) ? $urlPath : null;
+        $resolvedUrl = is_string($urlPath) && $urlPath !== ''
+            ? $urlPath
+            : ($requestUrl !== null ? '/' : null);
 
         $activityLogger = activity(config()->string('activitylog.default_log_name', 'default'))
             ->event($event->value);
