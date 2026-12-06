@@ -39,7 +39,7 @@ test('RecordAuditTrail stores an activity log record with all provided attribute
         ->and($record->auditable_id)->toBe($target->id)
         ->and($record->old_values)->toBe(['name' => 'Old Name'])
         ->and($record->new_values)->toBe(['name' => 'New Name'])
-        ->and($record->url)->toBe('http://localhost/users/'.$target->id)
+        ->and($record->url)->toBe('/users/'.$target->id)
         ->and($record->ip_address)->toBe('192.168.1.100')
         ->and($record->user_agent)->toBe('TestBrowser/1.0')
         ->and($record->tags)->toBe(['users', 'management']);
@@ -61,13 +61,24 @@ test('RecordAuditTrail stores an activity log record with all provided attribute
         ->and($activity->attribute_changes)->toBeInstanceOf(Collection::class)
         ->and($activity->attribute_changes?->get('old'))->toBe(['name' => 'Old Name'])
         ->and($activity->attribute_changes?->get('attributes'))->toBe(['name' => 'New Name'])
-        ->and($activity->getProperty('request.url'))->toBe('http://localhost/users/'.$target->id)
+        ->and($activity->getProperty('request.url'))->toBe('/users/'.$target->id)
         ->and($activity->ip_address)->toBe('192.168.1.100')
         ->and($activity->user_agent)->toBe('TestBrowser/1.0')
         ->and($activity->getProperty('tags'))->toBe(['users', 'management'])
         ->and($activity->getProperty('actor.name'))->toBe($actor->name)
         ->and($activity->getProperty('actor.email'))->toBe($actor->email)
         ->and($activity->created_at)->not->toBeNull();
+});
+
+test('RecordAuditTrail stores the request path without its query string', function (): void {
+    $request = Request::create('/password/reset?token=sensitive-value&email=user@example.com');
+
+    $record = new RecordAuditTrail($request)->handle(event: AuditEvent::AuthPasswordReset);
+    $activity = Activity::query()->findOrFail($record->id);
+
+    expect($activity->url)->toBe('/password/reset')
+        ->and($activity->getProperty('request.url'))->not->toContain('sensitive-value')
+        ->and($activity->getProperty('request.url'))->not->toContain('user@example.com');
 });
 
 test('RecordAuditTrail automatically redacts sensitive fields from old and new values', function (): void {

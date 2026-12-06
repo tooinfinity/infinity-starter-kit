@@ -321,7 +321,7 @@ it('omits query strings from URLs recorded for authentication events', function 
     $audit = Activity::query()->where('event', AuditEvent::AuthLoginFailed->value)->first();
 
     expect($audit)->not->toBeNull()
-        ->and($audit->url)->toBe('http://localhost/login')
+        ->and($audit->url)->toBe('/login')
         ->and($audit->url)->not->toContain('signature')
         ->and($audit->url)->not->toContain('secret123');
 });

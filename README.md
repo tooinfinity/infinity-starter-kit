@@ -116,7 +116,10 @@ php artisan authorization:create-admin
 Or pass `--email` and `--name`, piping the password via STDIN for non-interactive deployment automation:
 
 ```bash
-echo "your-secure-password" | php artisan authorization:create-admin --name="Administrator" --email="admin@example.com" --no-interaction
+set -euo pipefail
+read -r -s -p 'Admin password: ' ADMIN_PASSWORD; printf '\n'
+php artisan authorization:create-admin --name="Administrator" --email="admin@example.com" --no-interaction --stdin <<< "$ADMIN_PASSWORD"
+unset ADMIN_PASSWORD
 ```
 
 To promote an existing registered user to Super Admin:
@@ -342,7 +345,10 @@ php artisan install:features \
 - **Required Keys:** `--answers` must supply both `auth_features` and `optional_modules` as arrays. Missing keys or unknown feature names fail immediately before any filesystem mutation occurs.
 - **Secure Administrator Handling:** Administrator passwords cannot be provided via `--answers` or command-line options. In non-interactive installations where `authorization` is enabled, the installer skips interactive admin account prompts. After installation, create an initial administrator securely using:
   ```bash
-  echo "SecurePassword123" | php artisan authorization:create-admin --name="Admin" --email="admin@example.com" --stdin
+  set -euo pipefail
+  read -r -s -p 'Admin password: ' ADMIN_PASSWORD; printf '\n'
+  php artisan authorization:create-admin --name="Admin" --email="admin@example.com" --stdin <<< "$ADMIN_PASSWORD"
+  unset ADMIN_PASSWORD
   ```
 
 ##### Supported JSON Schema
